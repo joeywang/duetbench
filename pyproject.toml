@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "duetbench"
+version = "0.3.0"
+description = "Compare PostgreSQL reads on two targets with one trace"
+requires-python = ">=3.10"
+dependencies = ["psycopg[binary]>=3.2,<4"]
+license = {file = "LICENSE"}
+readme = "README.md"
+
+[project.scripts]
+duetbench-web = "duet_web:main"
+duetbench = "duet:main"
+
+[tool.setuptools]
+py-modules = ["duet", "duet_web"]

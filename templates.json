@@ -1,0 +1,1 @@
+{"lookup":"SELECT %s::integer AS id"}
