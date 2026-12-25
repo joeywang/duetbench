@@ -7,6 +7,7 @@ class DuetSampler
     @sql, @routes, @limit = sql, routes, limit
     @lock = Mutex.new
     @streams = { sql: [], web: [] }
+    @dropped = Hash.new(0)
     @subscriptions = []
   end
 
@@ -29,6 +30,12 @@ class DuetSampler
     @subscriptions.clear
   end
 
+  def stats(kind)
+    @lock.synchronize do
+      { captured: @streams.fetch(kind).length, dropped: @dropped[kind] }
+    end
+  end
+
   def trace(kind)
     rows = @lock.synchronize { @streams.fetch(kind).dup }.sort_by(&:first)
     rows.each_with_index.map do |(time, operation, args), index|
@@ -46,7 +53,11 @@ class DuetSampler
       next unless entry
       @lock.synchronize do
         rows = @streams.fetch(kind)
-        rows << [time, *entry] if rows.length < @limit
+        if rows.length < @limit
+          rows << [time, *entry]
+        else
+          @dropped[kind] += 1
+        end
       end
     end
   end

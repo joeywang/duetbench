@@ -56,3 +56,7 @@ duetbench-web routes.json web-trace.json --baseline-port 3000 --candidate-port 3
 Replace web-trace.json with requests.json for the Rails sample. Map each operation to a reviewed literal GET path. No query strings, redirects, authentication or request bodies. Both lanes replay the same schedule independently; check lag before comparing latency. Successful responses must match status and exact body bytes; dynamic timestamps can cause mismatches. Non-2xx responses count as errors. Limit: 1 MiB per response and a 2 second socket timeout. GET can still cause writes: disable jobs, mail and external integrations and isolate storage. This is not a live reverse proxy.
 
 Run `python -m unittest` and `ruby test_sampler.rb` (requires ActiveSupport) for local tests.
+
+### Sampler coverage
+
+`sampler.stats(:sql)` and `sampler.stats(:web)` return independent, thread-safe counts: `captured` is the number retained and `dropped` counts eligible events beyond the stream limit. Filtered events do not count. A nonzero drop count means the trace omits later events; shorten the capture window before comparing results. No payloads are returned.
